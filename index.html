@@ -112,6 +112,19 @@ dialog.sheet.closing[open]::backdrop{animation:fade .42s ease reverse forwards}
 @keyframes dn{from{transform:none}to{transform:translateY(105%)}}
 .credit{text-align:center;font-size:.75rem;color:var(--mute);line-height:1.6;flex:none}.credit b{display:block;font-size:.9rem}
 @media(prefers-reduced-motion:reduce){dialog.sheet[open],dialog.sheet[open]::backdrop{animation:none!important}}
+/* v6 */
+.mecard{display:flex;gap:12px;align-items:center;padding:14px;cursor:pointer}.mecard small{color:var(--mute)}
+#myface,#hface{font-style:normal;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff}#hface{width:38px;height:38px}
+.msg{position:relative;touch-action:pan-y}.msg.gone{opacity:.6;font-style:italic}.msg:has(.react){margin-bottom:14px}
+.react{position:absolute;bottom:-13px;right:8px;background:var(--bg);border-radius:99px;padding:0 6px;font-size:.85rem;box-shadow:0 1px 4px #0004}
+.emos{display:flex;justify-content:space-between}.emos button{font-size:1.5rem;background:none;box-shadow:none;padding:6px}
+.info{white-space:pre-line;text-align:center;font-size:.8rem;color:var(--mute)}
+#bar button{position:relative}#bar button[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:2px;left:56%;background:#ff3b30;color:#fff;border-radius:99px;min-width:18px;font-size:.65rem;line-height:18px}
+#inbox .row:has(.badge) small{font-weight:700;color:inherit}
+a.go{display:block;padding:14px;color:inherit;text-decoration:none}
+dialog.sheet[open]>:not(h2){animation:item .6s cubic-bezier(.22,1,.36,1) both}dialog.sheet[open]>:nth-child(3){animation-delay:.04s}dialog.sheet[open]>:nth-child(n+4){animation-delay:.08s}
+@keyframes item{from{transform:translateY(22px)}}.sheet h2{touch-action:none;cursor:grab}.sheet h2::before{content:"";display:block;width:38px;height:5px;margin:0 auto 8px;border-radius:9px;background:#8886}
+@media(prefers-reduced-motion:reduce){dialog.sheet[open]>*{animation:none!important}}
 </style>
 <style id="bubble"></style>
 </head>
@@ -135,13 +148,13 @@ dialog.sheet.closing[open]::backdrop{animation:fade .42s ease reverse forwards}
   <section class="page" data-v="1" hidden><h1>বন্ধু খুঁজুন</h1>
     <form id="find"><input id="q" type="tel" placeholder="01XXXXXXXXX / +44…" style="flex:1" required><button class="pri">খুঁজুন</button></form><div id="result"></div></section>
   <section class="page" data-v="2" hidden><h1>সেটিংস</h1>
-    <div class="glass" id="me"></div>
+    <div class="glass mecard"><i class="av" id="myface">＋</i><div><div id="me"></div><small>ছবি বদলাতে চাপুন</small></div></div><input type="file" id="pic" accept="image/*" hidden>
     <div class="list glass"><button class="go" data-s="look">চেহারা ও ফন্ট</button><button class="go" data-s="snd">মেসেজ ও শব্দ</button><button class="go" data-s="acc">গোপনীয়তা ও অ্যাকাউন্ট</button></div>
-    <div class="list glass"><button id="out" style="color:#ff3b30">লগআউট</button></div><p class="day">আড্ডা চ্যাট, ভার্সন ৫.১</p><p class="credit" lang="en"><b>MD Shihab</b>Junior Web Developer</p></section>
+    <div class="list glass"><button id="out" style="color:#ff3b30">লগআউট</button></div><p class="day">আড্ডা চ্যাট, ভার্সন ৬.০</p><p class="credit" lang="en"><b>MD Shihab</b>Junior Web Developer</p></section>
   <nav id="bar" class="glass"><span id="bub"></span><button><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12 7.6L4 20.5l1.4-4.6A8.4 8.4 0 1 1 21 11.5Z"/></svg></b>চ্যাট</button><button><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM16 16l5 5"/></svg></b>খুঁজুন</button><button><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg></b>সেটিংস</button></nav>
 </div>
 <main id="chat" hidden>
-  <header class="glass row" style="padding:8px"><button id="back" aria-label="পেছনে"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span><b id="title"></b><small id="status"></small></span><button id="more" aria-label="আরও"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></header>
+  <header class="glass row" style="padding:8px"><button id="back" aria-label="পেছনে"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><i class="av" id="hface"></i><span><b id="title"></b><small id="status"></small></span><button id="more" aria-label="আরও"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></header>
   <input id="msearch" type="search" placeholder="এই চ্যাটে খুঁজুন" hidden>
   <div id="msgs" aria-live="polite"></div>
   <button id="replying" hidden></button>
@@ -156,13 +169,15 @@ dialog.sheet.closing[open]::backdrop{animation:fade .42s ease reverse forwards}
 <div class="list glass"><label>ফন্ট<select id="font"><option value="">ডিভাইসের ফন্ট</option><option value="'Hind Siliguri'">হিন্দ শিলিগুড়ি (বাংলা)</option><option value="'Noto Sans Bengali'">নোটো সান্স (বাংলা)</option><option value="Inter,'Noto Sans Bengali'">Inter (English) + বাংলা</option></select></label>
 <label>লেখার আকার<select id="size"><option value="15">ছোট</option><option value="16">মাঝারি</option><option value="18">বড়</option></select></label>
 <div id="dots"></div><label>ঝাপসা<input type="range" id="blur" min="0" max="30"></label></div><div class="list glass"><button data-x>হয়ে গেছে</button></div></dialog>
+<dialog id="del" class="sheet"><h2>অ্যাকাউন্ট মুছুন</h2><p>অ্যাকাউন্ট, নাম্বার, ছবি ও আপনার চ্যাট তালিকার মেসেজ মুছে যাবে। ফেরত আনা যাবে না।</p><input type="password" id="delpass" placeholder="পাসওয়ার্ড দিন"><div class="list glass"><button id="delgo" style="color:#ff3b30">স্থায়ীভাবে মুছুন</button><button data-x>বাতিল</button></div></dialog>
 <dialog id="snd" class="sheet"><h2>মেসেজ ও শব্দ</h2><div class="list glass"><label>মেসেজের শব্দ<input type="checkbox" id="sound"></label></div><div class="list glass"><button data-x>হয়ে গেছে</button></div></dialog>
-<dialog id="acc" class="sheet"><h2>গোপনীয়তা ও অ্যাকাউন্ট</h2><div class="list glass"><button class="go" id="rename" data-x>নাম পরিবর্তন</button><button class="go" id="blist" data-x>ব্লক করা ব্যক্তি</button><button class="go" id="reset" data-x>পাসওয়ার্ড রিসেট</button></div><div class="list glass"><button data-x>হয়ে গেছে</button></div></dialog>
+<dialog id="acc" class="sheet"><h2>গোপনীয়তা ও অ্যাকাউন্ট</h2><div class="list glass"><button class="go" id="rename" data-x>নাম পরিবর্তন</button><button class="go" id="blist" data-x>ব্লক করা ব্যক্তি</button><button class="go" id="reset" data-x>পাসওয়ার্ড রিসেট</button><a class="go" href="privacy.html">প্রাইভেসি পলিসি</a><button id="delbtn" data-x style="color:#ff3b30">অ্যাকাউন্ট মুছুন</button></div><div class="list glass"><button data-x>হয়ে গেছে</button></div></dialog>
 <script type="module">
 // ভাষা: নতুন ব্যবহারকারীর ফোনের ভাষা, পুরোনোদের বাংলা
 let LANG="bn";
 try{LANG=localStorage.getItem("lang")||(localStorage.getItem("adda")||navigator.language.startsWith("bn")?"bn":"en");localStorage.setItem("lang",LANG)}catch{}
-const EN={"ইন্টারনেট সংযোগ নেই": "No internet connection", "আড্ডা চ্যাট": "Adda Chat", "লগইন": "Log in", "নতুন অ্যাকাউন্ট খুলুন": "Create new account", "পাসওয়ার্ড ভুলে গেছি": "Forgot password", "বন্ধু খুঁজুন": "Find friends", "খুঁজুন": "Search", "সেটিংস": "Settings", "চেহারা ও ফন্ট": "Appearance & font", "মেসেজ ও শব্দ": "Messages & sound", "গোপনীয়তা ও অ্যাকাউন্ট": "Privacy & account", "লগআউট": "Log out", "আড্ডা চ্যাট, ভার্সন ৫.১": "Adda Chat, version 5.1", "চ্যাট": "Chats", "আনব্লক করে মেসেজ পাঠান": "Unblock to send messages", "সিস্টেম": "System", "লাইট": "Light", "ডার্ক": "Dark", "ফন্ট": "Font", "ডিভাইসের ফন্ট": "Device font", "হিন্দ শিলিগুড়ি (বাংলা)": "Hind Siliguri (Bangla)", "নোটো সান্স (বাংলা)": "Noto Sans (Bangla)", "Inter (English) + বাংলা": "Inter (English) + Bangla", "লেখার আকার": "Text size", "ছোট": "Small", "মাঝারি": "Medium", "বড়": "Large", "ঝাপসা": "Blur", "হয়ে গেছে": "Done", "মেসেজের শব্দ": "Message sound", "নাম পরিবর্তন": "Change name", "ব্লক করা ব্যক্তি": "Blocked people", "পাসওয়ার্ড রিসেট": "Reset password", "আপনার নাম": "Your name", "মোবাইল নাম্বার (বন্ধু এটি দিয়ে খুঁজবে)": "Mobile number with +country code", "ইমেইল": "Email", "পাসওয়ার্ড (কমপক্ষে ৬)": "Password (at least 6)", "চ্যাট খুঁজুন": "Search chats", "পেছনে": "Back", "আরও": "More", "এই চ্যাটে খুঁজুন": "Search in this chat", "লাইক": "Like", "মেসেজ লিখুন": "Message", "পাঠান": "Send", "Firebase লোড হয়নি। ইন্টারনেট দেখুন এবং সাইটের লিংকটি Chrome-এ খুলুন।": "Could not load. Check your internet and open the link in Chrome.", "অ্যাকাউন্ট খুলুন": "Sign up", "আগের অ্যাকাউন্টে লগইন": "Log in to existing account", "নাম দিন": "Enter your name", "সঠিক মোবাইল নাম্বার দিন": "Enter a valid number (+country code)", "এই নাম্বারে আগে থেকেই অ্যাকাউন্ট আছে": "This number already has an account", "ইমেইল বা পাসওয়ার্ড ভুল, অথবা অ্যাকাউন্ট খোলা হয়নি": "Wrong email or password, or no account yet", "এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে": "This email already has an account", "ইমেইলটি সঠিক নয়": "Invalid email", "অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার করুন": "Too many attempts. Try again later", "ইন্টারনেট সংযোগ দেখুন": "Check your internet connection", "হয়নি:": "Failed:", "আগে ইমেইল লিখুন": "Enter your email first", "অ্যাকাউন্ট থাকলে রিসেট লিংক যাবে। Spam ফোল্ডারও দেখুন।": "If the account exists, a reset link is on its way. Check Spam too.", "ব্যবহারকারী": "User", "অজানা": "Unknown", "ব্লক করা হয়েছে": "Blocked", "আনব্লক করা হয়েছে": "Unblocked", "হয়নি। নতুন rules.json Publish করুন": "Failed. Publish the new rules.json", "স্প্যাম": "Spam", "হয়রানি বা হুমকি": "Harassment or threats", "ভুয়া অ্যাকাউন্ট": "Fake account", "অন্যান্য": "Other", "রিপোর্ট জমা হয়েছে": "Report sent", "রিপোর্ট পাঠানো যায়নি": "Could not send report", "কাউকে ব্লক করা নেই": "No one is blocked", "নতুন": "New", "🚫 ব্লক করা": "🚫 Blocked", "কোনো চ্যাট নেই।": "No chats yet.", "এটি আপনার নিজের নাম্বার": "That is your own number", "এই নাম্বারে কাউকে পাওয়া যায়নি": "No one found with this number", "মেসেজ পাঠান": "Send a message", "ব্লক করা": "Blocked", "টাইপ করছে…": "typing…", "🟢 অনলাইনে": "🟢 Online", "শেষবার:": "Last seen:", "অফলাইনে": "Offline", "✓✓ দেখেছে": "✓✓ Seen", "↩ রিপ্লাই": "↩ Reply", "📋 কপি": "📋 Copy", "🗑 মুছুন": "🗑 Delete", "মেসেজ মুছে ফেলা হয়েছে": "Message deleted", "🚩 রিপোর্ট": "🚩 Report", "আরও পুরোনো মেসেজ": "Load older messages", "টাইপ করছে": "Typing", "বন্ধ": "Close", "✅ আনব্লক করুন": "✅ Unblock", "🚫 ব্লক করুন": "🚫 Block", "🚩 রিপোর্ট করুন": "🚩 Report", "🔍 মেসেজ খুঁজুন": "🔍 Search messages", "📌 আনপিন": "📌 Unpin", "📌 পিন করুন": "📌 Pin", "🗑 তালিকা থেকে চ্যাট সরান": "🗑 Remove chat from list", "আপনার তালিকা থেকে সরাবেন?": "Remove from your list?", "এই মেসেজ পাঠানো যায়নি": "Message not sent", "বাবলের রঙ": "Bubble colour", "নতুন নাম": "New name", "ইমেইল পাঠানো হয়েছে": "Email sent", "আনব্লক": "Unblock"};
+const EN={"ইন্টারনেট সংযোগ নেই": "No internet connection", "আড্ডা চ্যাট": "Adda Chat", "লগইন": "Log in", "নতুন অ্যাকাউন্ট খুলুন": "Create new account", "পাসওয়ার্ড ভুলে গেছি": "Forgot password", "বন্ধু খুঁজুন": "Find friends", "খুঁজুন": "Search", "সেটিংস": "Settings", "চেহারা ও ফন্ট": "Appearance & font", "মেসেজ ও শব্দ": "Messages & sound", "গোপনীয়তা ও অ্যাকাউন্ট": "Privacy & account", "লগআউট": "Log out", "আড্ডা চ্যাট, ভার্সন ৬.০": "Adda Chat, version 6.0", "চ্যাট": "Chats", "আনব্লক করে মেসেজ পাঠান": "Unblock to send messages", "সিস্টেম": "System", "লাইট": "Light", "ডার্ক": "Dark", "ফন্ট": "Font", "ডিভাইসের ফন্ট": "Device font", "হিন্দ শিলিগুড়ি (বাংলা)": "Hind Siliguri (Bangla)", "নোটো সান্স (বাংলা)": "Noto Sans (Bangla)", "Inter (English) + বাংলা": "Inter (English) + Bangla", "লেখার আকার": "Text size", "ছোট": "Small", "মাঝারি": "Medium", "বড়": "Large", "ঝাপসা": "Blur", "হয়ে গেছে": "Done", "মেসেজের শব্দ": "Message sound", "নাম পরিবর্তন": "Change name", "ব্লক করা ব্যক্তি": "Blocked people", "পাসওয়ার্ড রিসেট": "Reset password", "আপনার নাম": "Your name", "মোবাইল নাম্বার (বন্ধু এটি দিয়ে খুঁজবে)": "Mobile number with +country code", "ইমেইল": "Email", "পাসওয়ার্ড (কমপক্ষে ৬)": "Password (at least 6)", "চ্যাট খুঁজুন": "Search chats", "পেছনে": "Back", "আরও": "More", "এই চ্যাটে খুঁজুন": "Search in this chat", "লাইক": "Like", "মেসেজ লিখুন": "Message", "পাঠান": "Send", "Firebase লোড হয়নি। ইন্টারনেট দেখুন এবং সাইটের লিংকটি Chrome-এ খুলুন।": "Could not load. Check your internet and open the link in Chrome.", "অ্যাকাউন্ট খুলুন": "Sign up", "আগের অ্যাকাউন্টে লগইন": "Log in to existing account", "নাম দিন": "Enter your name", "সঠিক মোবাইল নাম্বার দিন": "Enter a valid number (+country code)", "এই নাম্বারে আগে থেকেই অ্যাকাউন্ট আছে": "This number already has an account", "ইমেইল বা পাসওয়ার্ড ভুল, অথবা অ্যাকাউন্ট খোলা হয়নি": "Wrong email or password, or no account yet", "এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে": "This email already has an account", "ইমেইলটি সঠিক নয়": "Invalid email", "অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার করুন": "Too many attempts. Try again later", "ইন্টারনেট সংযোগ দেখুন": "Check your internet connection", "হয়নি:": "Failed:", "আগে ইমেইল লিখুন": "Enter your email first", "অ্যাকাউন্ট থাকলে রিসেট লিংক যাবে। Spam ফোল্ডারও দেখুন।": "If the account exists, a reset link is on its way. Check Spam too.", "ব্যবহারকারী": "User", "অজানা": "Unknown", "ব্লক করা হয়েছে": "Blocked", "আনব্লক করা হয়েছে": "Unblocked", "হয়নি। নতুন rules.json Publish করুন": "Failed. Publish the new rules.json", "স্প্যাম": "Spam", "হয়রানি বা হুমকি": "Harassment or threats", "ভুয়া অ্যাকাউন্ট": "Fake account", "অন্যান্য": "Other", "রিপোর্ট জমা হয়েছে": "Report sent", "রিপোর্ট পাঠানো যায়নি": "Could not send report", "কাউকে ব্লক করা নেই": "No one is blocked", "নতুন": "New", "🚫 ব্লক করা": "🚫 Blocked", "কোনো চ্যাট নেই।": "No chats yet.", "এটি আপনার নিজের নাম্বার": "That is your own number", "এই নাম্বারে কাউকে পাওয়া যায়নি": "No one found with this number", "মেসেজ পাঠান": "Send a message", "ব্লক করা": "Blocked", "টাইপ করছে…": "typing…", "🟢 অনলাইনে": "🟢 Online", "শেষবার:": "Last seen:", "অফলাইনে": "Offline", "✓✓ দেখেছে": "✓✓ Seen", "↩ রিপ্লাই": "↩ Reply", "📋 কপি": "📋 Copy", "🗑 মুছুন": "🗑 Delete", "মেসেজ মুছে ফেলা হয়েছে": "Message deleted", "🚩 রিপোর্ট": "🚩 Report", "আরও পুরোনো মেসেজ": "Load older messages", "টাইপ করছে": "Typing", "বন্ধ": "Close", "✅ আনব্লক করুন": "✅ Unblock", "🚫 ব্লক করুন": "🚫 Block", "🚩 রিপোর্ট করুন": "🚩 Report", "🔍 মেসেজ খুঁজুন": "🔍 Search messages", "📌 আনপিন": "📌 Unpin", "📌 পিন করুন": "📌 Pin", "🗑 তালিকা থেকে চ্যাট সরান": "🗑 Remove chat from list", "আপনার তালিকা থেকে সরাবেন?": "Remove from your list?", "এই মেসেজ পাঠানো যায়নি": "Message not sent", "বাবলের রঙ": "Bubble colour", "নতুন নাম": "New name", "ইমেইল পাঠানো হয়েছে": "Email sent", "আনব্লক": "Unblock"};
+Object.assign(EN,{"ছবি বদলাতে চাপুন":"Tap to change photo","অ্যাকাউন্ট মুছুন":"Delete account","প্রাইভেসি পলিসি":"Privacy policy","স্থায়ীভাবে মুছুন":"Delete permanently","পাসওয়ার্ড দিন":"Enter password","বাতিল":"Cancel","অ্যাকাউন্ট, নাম্বার, ছবি ও আপনার চ্যাট তালিকার মেসেজ মুছে যাবে। ফেরত আনা যাবে না।":"Your account, number, photo and messages in your chat list will be deleted. This cannot be undone.","✏️ এডিট":"✏️ Edit","🗑 সবার জন্য মুছুন":"🗑 Delete for everyone","মেসেজ এডিট করুন":"Edit message","এডিট করা":"edited","✓✓ দেখেছে":"✓✓ Seen","✓ পাঠানো হয়েছে, এখনো দেখেনি":"✓ Sent, not seen yet","হয়নি":"Failed"});
 const tr=s=>LANG==="en"&&EN[s.trim()]?s.replace(s.trim(),EN[s.trim()]):s;
 const LOC=LANG==="en"?"en-US":"bn-BD";
 document.documentElement.lang=LANG;document.title=tr(document.title);
@@ -263,7 +278,7 @@ async function start(u){
   uid=u.uid;
   const p=(await get(R("users/"+uid))).val()||{name:tr("ব্যবহারকারী"),phone:""};
   myName=p.name;$("me").textContent=`${p.name}\n${p.phone||u.email}`;$("me").style.whiteSpace="pre-line";
-  show("home");
+  show("home");watch(uid);if(location.search.includes("delete"))$("del").showModal();
   onValue(R(".info/connected"),s=>{if(s.val())onDisconnect(R("status/"+uid)).set(now()).then(()=>set(R("status/"+uid),true))});
   onValue(R("blocks/"+uid),s=>{blocked=new Set(Object.keys(s.val()||{}));render();onBlock()});
   onValue(R("inbox/"+uid),async s=>{
@@ -273,14 +288,16 @@ async function start(u){
     chats=await Promise.all(Object.entries(s.val()||{}).sort((a,b)=>b[1].time-a[1].time).map(async([id,c])=>{
       if(!names[id]){
         names[id]=(await get(R(`users/${id}/name`))).val()||tr("অজানা");
-        onValue(R("status/"+id),x=>{live[id]=x.val()===true;render()});
+        watch(id);onValue(R("status/"+id),x=>{live[id]=x.val()===true;render()});
       }
       return {id,...c};
     }));
     render();
   });
 }
-let chats=[];const names={},live={};
+let chats=[];const names={},live={},photos={};
+const face=(e,id)=>{if(photos[id]){e.textContent="";e.style.background=`url(${photos[id]}) center/cover`}return e};
+const watch=id=>onValue(R(`users/${id}/photo`),x=>{photos[id]=x.val();if(id===uid)face($("myface"),uid);if(id===other)face($("hface"),id);render()});
 let blocked=new Set(),onBlock=()=>{},toastT;
 function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,2600)}
 // শুধু বদলানো অংশ আঁকা, তাই ঝিলিক দেয় না; জায়গা বদলালে পিছলে যায়
@@ -315,18 +332,19 @@ function render(){
   const list=[...chats].sort((a,b)=>pins.includes(b.id)-pins.includes(a.id));
   const friends=[...chats].filter(c=>!blocked.has(c.id)).sort((a,b)=>!!live[b.id]-!!live[a.id]);
   sync($("strip"),[["add","",()=>{const b=el("button",tr("নতুন"));b.prepend(el("i","＋"));b.onclick=()=>$("bar").querySelectorAll("button")[1].click();return b}],
-    ...friends.map(c=>{const n=names[c.id]||"…",on=live[c.id]?"on":"";return[c.id,n+on,()=>{const b=el("button","",on);b.append(el("i",[...n][0]),el("span",n));b.onclick=()=>openChat(c.id,n);return b}]})]);
+    ...friends.map(c=>{const n=names[c.id]||"…",on=live[c.id]?"on":"";return[c.id,n+on+(photos[c.id]||"").slice(-24),()=>{const b=el("button","",on);b.append(face(el("i",[...n][0]),c.id),el("span",n));b.onclick=()=>openChat(c.id,n);return b}]})]);
   const rows=list.filter(c=>(names[c.id]||"").toLowerCase().includes(f)).map(c=>{
     const n=names[c.id]||"…",sub=blocked.has(c.id)?tr("🚫 ব্লক করা"):(pins.includes(c.id)?"📌 ":"")+(c.text==="মেসেজ মুছে ফেলা হয়েছে"?tr(c.text):c.text),count=c.unread?(c.n||1).toLocaleString(LOC):"";
     const at=c.time?new Date(c.time).toLocaleTimeString(LOC,{hour:"numeric",minute:"2-digit"}):"";
-    return[c.id,JSON.stringify([n,sub,count,at]),()=>{const b=person(c.id,n,sub);b.append(el("time",at));if(count)b.append(el("i",count,"badge"));return b}];
+    return[c.id,JSON.stringify([n,sub,count,at,(photos[c.id]||"").slice(-24)]),()=>{const b=person(c.id,n,sub);b.append(el("time",at));if(count)b.append(el("i",count,"badge"));return b}];
   });
+  const un=chats.reduce((s,c)=>s+(c.unread?c.n||1:0),0);tabs[0].dataset.n=un?un.toLocaleString(LOC):"";
   sync($("inbox"),rows.length?rows:[["none","",()=>el("p",tr("কোনো চ্যাট নেই।"))]]);
 }
 $("filter").oninput=render;
 function person(id,name,sub){
   const b=el("button","","row glass"),s=el("span",name);
-  s.append(el("small",sub));b.append(el("i",[...name][0]||"?","av"),s);b.onclick=()=>openChat(id,name);return b;
+  s.append(el("small",sub));b.append(face(el("i",[...name][0]||"?","av"),id),s);b.onclick=()=>openChat(id,name);return b;
 }
 $("find").onsubmit=async e=>{
   e.preventDefault();
@@ -341,7 +359,7 @@ function openChat(id,name){
   history.pushState({...history.state,chat:true},"");
   other=id;cid=[uid,id].sort().join("_");
   let data={},seen=0,online,typing;setReply("");
-  show("chat");$("title").textContent=name;$("msgs").replaceChildren();
+  show("chat");$("title").textContent=name;$("hface").removeAttribute("style");$("hface").textContent=[...name][0];face($("hface"),id);$("msgs").replaceChildren();
   const status=()=>$("status").textContent=blocked.has(id)?tr("ব্লক করা"):typing?tr("টাইপ করছে…"):online===true?tr("🟢 অনলাইনে"):online?tr("শেষবার: ")+new Date(online).toLocaleString(LOC,{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):tr("অফলাইনে");
   onBlock=()=>{const b=blocked.has(id);$("send").hidden=b;$("unblock").hidden=!b;status()};
   $("unblock").onclick=()=>block(id,false);onBlock();
@@ -349,21 +367,31 @@ function openChat(id,name){
     let day="";
     const box=$("msgs"),h=box.scrollHeight,t=box.scrollTop,near=h-t-box.clientHeight<80;
     const find=$("msearch").value.trim().toLowerCase(),all=Object.keys(data),end=all[all.length-1];
-    const items=Object.entries(data).filter(([,m])=>m.text.toLowerCase().includes(find)).flatMap(([k,m])=>{
+    const items=Object.entries(data).filter(([,m])=>(m.text||"").toLowerCase().includes(find)).flatMap(([k,m])=>{
       const mine=m.from===uid,label=new Date(m.time).toLocaleDateString(LOC,{day:"numeric",month:"long"});
-      const msg=[k,JSON.stringify([m.text,m.reply,mine&&seen>=m.time]),()=>{
+      const msg=[k,JSON.stringify([m.text,m.reply,m.edited,m.deleted,m.react,mine&&seen>=m.time]),()=>{
       const d=el("div","","msg"+(mine?" me":""));
-      if(m.reply)d.append(el("q",m.reply));
-      d.append(...m.text.split(/(https?:\/\/\S+)/).map((p,i)=>{
+      const at=new Date(m.time),gone=tr("মেসেজ মুছে ফেলা হয়েছে"),body=m.deleted?gone:m.text;
+      if(m.reply&&!m.deleted)d.append(el("q",m.reply));
+      d.append(...body.split(/(https?:\/\/\S+)/).map((p,i)=>{
         if(!(i%2))return p;
         const a=el("a",p);a.href=p;a.target="_blank";a.rel="noopener";a.onclick=e=>e.stopPropagation();return a;
-      }),el("small",new Date(m.time).toLocaleTimeString(LOC,{hour:"numeric",minute:"2-digit"})+(mine?(seen>=m.time?tr(" ✓✓ দেখেছে"):" ✓"):"")));
-      d.onclick=()=>menu([
-        [tr("↩ রিপ্লাই"),()=>setReply(m.text.slice(0,80))],
+      }),el("small",(m.edited&&!m.deleted?tr("এডিট করা")+" · ":"")+at.toLocaleTimeString(LOC,{hour:"numeric",minute:"2-digit"})+(mine?(seen>=m.time?" "+tr("✓✓ দেখেছে"):" ✓"):"")));
+      if(m.deleted){d.classList.add("gone");return d}
+      if(m.react)d.append(el("b",Object.values(m.react).join(""),"react"));
+      d.dataset.q=m.text.slice(0,80);
+      const at2=`chats/${cid}/messages/${k}`,fail=()=>toast(tr("হয়নি"));
+      const preview=t=>{if(k===Object.keys(data).pop())[uid,other].forEach(x=>set(R(`inbox/${x}/${x===uid?other:uid}/text`),t).catch(()=>{}))};
+      d.onclick=()=>{menu([
+        [tr("↩ রিপ্লাই"),()=>setReply(d.dataset.q)],
         [tr("📋 কপি"),()=>navigator.clipboard.writeText(m.text)],
-        ...(mine?[[tr("🗑 মুছুন"),()=>{remove(R(`chats/${cid}/messages/${k}`));
-          if(k===Object.keys(data).pop())[uid,other].forEach(x=>set(R(`inbox/${x}/${x===uid?other:uid}/text`),"মেসেজ মুছে ফেলা হয়েছে").catch(()=>{}))}]]:[[tr("🚩 রিপোর্ট"),()=>report(id,m.text)]])
+        ...(mine?[[tr("✏️ এডিট"),()=>{const t=prompt(tr("মেসেজ এডিট করুন"),m.text)?.trim().slice(0,1000);if(t)update(R(at2),{text:t,edited:true}).then(()=>preview(t)).catch(fail)}],
+          [tr("🗑 সবার জন্য মুছুন"),()=>set(R(at2),{from:m.from,to:m.to,time:m.time,text:"",deleted:true}).then(()=>preview("মেসেজ মুছে ফেলা হয়েছে")).catch(fail)]]:[[tr("🚩 রিপোর্ট"),()=>report(id,m.text)]])
       ]);
+        const bar=el("div","","emos");
+        for(const e of ["❤️","😂","👍","😮","😢","🙏"]){const x=el("button",e);x.onclick=()=>{$("menu").close();set(R(`${at2}/react/${uid}`),m.react?.[uid]===e?null:e).catch(fail)};bar.append(x)}
+        const info=el("p",at.toLocaleString(LOC,{dateStyle:"long",timeStyle:"short"})+(mine?"\n"+tr(seen>=m.time?"✓✓ দেখেছে":"✓ পাঠানো হয়েছে, এখনো দেখেনি"):""),"info");
+        $("menu").prepend(info,bar)};
       return d;}];
       if(label===day)return[msg];day=label;return[["day"+label,"",()=>el("p",label,"day")],msg];
     });
@@ -436,6 +464,39 @@ addEventListener("popstate",e=>{
   if(!$("chat").hidden)closeChat();
   selectTab(e.state?.tab||0);
 });
+
+// সোয়াইপ করে রিপ্লাই
+let sw;
+$("msgs").addEventListener("pointerdown",e=>{const m=e.target.closest(".msg[data-q]");if(m)sw={m,x:e.clientX,y:e.clientY,d:0}});
+$("msgs").addEventListener("pointermove",e=>{if(!sw)return;const x=e.clientX-sw.x;if(Math.abs(e.clientY-sw.y)>Math.abs(x))return;sw.d=Math.max(0,Math.min(72,x));sw.m.style.translate=sw.d+"px"});
+for(const t of ["pointerup","pointercancel"])addEventListener(t,()=>{if(!sw)return;const{m,d}=sw;sw=null;m.style.transition="translate .35s cubic-bezier(.22,1,.36,1)";m.style.translate="0";setTimeout(()=>m.style.transition="",350);if(d>48){setReply(m.dataset.q);navigator.vibrate?.(12);$("text").focus()}});
+// প্রোফাইল ছবি
+$("me").parentElement.parentElement.onclick=()=>$("pic").click();
+$("pic").onchange=async()=>{try{const i=await createImageBitmap($("pic").files[0]),s=Math.min(i.width,i.height),c=document.createElement("canvas");c.width=c.height=192;
+  c.getContext("2d").drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,192,192);await set(R(`users/${uid}/photo`),c.toDataURL("image/jpeg",.75))}catch{toast(tr("হয়নি"))}$("pic").value=""};
+// অ্যাকাউন্ট ডিলিট
+$("delbtn").onclick=()=>$("del").showModal();
+$("delgo").onclick=async()=>{
+  const u=auth.currentUser,quiet=p=>p.catch(()=>{});$("delgo").disabled=true;
+  try{
+    await A.reauthenticateWithCredential(u,A.EmailAuthProvider.credential(u.email,$("delpass").value));
+    const phone=(await get(R(`users/${uid}/phone`))).val();
+    for(const o of Object.keys((await get(R("inbox/"+uid))).val()||{})){
+      const c=[uid,o].sort().join("_"),ms=(await get(R(`chats/${c}/messages`))).val()||{};
+      for(const[k,m]of Object.entries(ms))if(m.from===uid)await quiet(remove(R(`chats/${c}/messages/${k}`)));
+      await quiet(remove(R(`chats/${c}/seen/${uid}`)));await quiet(remove(R(`chats/${c}/typing/${uid}`)));await quiet(remove(R(`inbox/${o}/${uid}`)));
+    }
+    await onDisconnect(R("status/"+uid)).cancel();
+    if(phone)await quiet(remove(R("phones/"+phone)));
+    for(const x of ["inbox","blocks","status","users"])await remove(R(`${x}/${uid}`));
+    await A.deleteUser(u);localStorage.clear();location.replace("./");
+  }catch(x){$("delgo").disabled=false;toast(bn(x))}
+};
+// প্যানেল টেনে নামানো
+document.querySelectorAll(".sheet h2").forEach(t=>{const d=t.parentElement;let y=null,n=0;
+  t.onpointerdown=e=>{y=e.clientY;n=0;t.setPointerCapture(e.pointerId)};
+  t.onpointermove=e=>{if(y!==null){n=Math.max(0,e.clientY-y);d.style.translate="0 "+n+"px"}};
+  t.onpointerup=t.onpointercancel=()=>{y=null;if(n>80){d.close();setTimeout(()=>d.style.translate="",450)}else{d.style.transition="translate .4s cubic-bezier(.22,1,.36,1)";d.style.translate="";setTimeout(()=>d.style.transition="",400)}}});
 
 // সেটিংস
 let S={theme:"light",blur:18,color:"#007aff",sound:true,font:"",size:"16"};
