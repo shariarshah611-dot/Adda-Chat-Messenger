@@ -132,12 +132,20 @@ function phoneOf(s){
   return /^8801[3-9]\d{8}$/.test(d)?d:null;
 }
 function show(id){["login","home","chat"].forEach(x=>$(x).hidden=x!==id)}
-[...$("bar").querySelectorAll("button")].forEach((b,i,all)=>b.onclick=()=>{
+const tabs=[...$("bar").querySelectorAll("button")];
+function selectTab(i){
+  const all=tabs,b=all[i];
   document.querySelectorAll("[data-v]").forEach(p=>p.hidden=p.dataset.v!=i);
   all.forEach(x=>x===b?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));
   $("bub").style.transform=`translateX(${i*100}%)`;
+}
+tabs.forEach((b,i)=>b.onclick=()=>{
+  const st=history.state;
+  if(!i&&st?.tab)return history.back();
+  if(i)history[st?.tab?"replaceState":"pushState"]({tab:i},"");
+  selectTab(i);
 });
-$("bar").querySelector("button").click();
+history.replaceState(null,"");selectTab(0);
 
 // লগইন ও রেজিস্ট্রেশন
 $("mode").onclick=()=>{reg=!reg;$("reg").hidden=!reg;$("go").textContent=reg?"অ্যাকাউন্ট খুলুন":"লগইন";$("mode").textContent=reg?"আগের অ্যাকাউন্টে লগইন":"নতুন অ্যাকাউন্ট খুলুন"};
@@ -256,6 +264,7 @@ $("find").onsubmit=async e=>{
 
 // চ্যাট
 function openChat(id,name){
+  history.pushState({...history.state,chat:true},"");
   other=id;cid=[uid,id].sort().join("_");
   let data={},seen=0,online,typing;setReply("");
   show("chat");$("title").textContent=name;$("msgs").replaceChildren();
@@ -337,7 +346,13 @@ async function sendText(text){
     [`inbox/${to}/${uid}`]:{text,time:now(),unread:true,n:D.increment(1)}
   })}catch(x){$("text").value=text;toast("এই মেসেজ পাঠানো যায়নি")}
 };
-$("back").onclick=()=>{markRead=()=>{};onBlock=()=>{};stopTyping();stops.forEach(f=>f());show("home")};
+$("back").onclick=()=>history.back();
+function closeChat(){markRead=()=>{};onBlock=()=>{};stopTyping();stops.forEach(f=>f());show("home")}
+addEventListener("popstate",e=>{
+  if($("menu").open)$("menu").close();
+  if(!$("chat").hidden)closeChat();
+  selectTab(e.state?.tab||0);
+});
 
 // সেটিংস
 let S={dark:false,blur:12,color:"#0067f5",sound:true};try{S={...S,...JSON.parse(localStorage.getItem("adda"))}}catch{}
