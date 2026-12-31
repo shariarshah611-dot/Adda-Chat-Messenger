@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>আড্ডা চ্যাট</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f2f3f8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -56,6 +57,26 @@ dialog[open]{animation:sheet .42s var(--sp)}dialog[open]::backdrop{animation:fad
 @keyframes rise{from{opacity:0;translate:0 14px}}@keyframes push{from{opacity:.3;translate:28% 0}}@keyframes pop{from{opacity:.3;translate:-18% 0}}
 @keyframes sheet{from{opacity:0;translate:0 60%}}@keyframes fade{from{opacity:0}}@keyframes grow{from{opacity:0;scale:.86;translate:0 10px}}
 @media (prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}
+
+/* liquid glass */
+html{font-size:var(--fs,16px)}body{font:1rem var(--font,-apple-system,BlinkMacSystemFont,system-ui,sans-serif);background:radial-gradient(70% 38% at 0 4%,#5ac8fa55,transparent),radial-gradient(70% 40% at 100% 22%,#af82ff48,transparent),radial-gradient(90% 40% at 30% 100%,#ff8fc040,transparent),var(--bg)}
+.glass,.page>input,#find input,.day:is(button){background:linear-gradient(150deg,#ffffffd9,#ffffff85 55%,#ffffffb8);border:1px solid #fff;box-shadow:inset 0 1px 1px #fff,inset 0 -8px 18px #7aa8ff14,0 8px 24px #1b224512}
+#bar,header.glass,dialog,#send input,#like,#back,#more{background:linear-gradient(150deg,#ffffffc4,#ffffff59 50%,#ffffff94);border:1px solid #ffffffd0;box-shadow:inset 1px 1px 2px #fff,inset -1px -2px 6px #8fb4ff40,0 12px 34px #1b224526;backdrop-filter:blur(var(--blur)) saturate(200%) brightness(1.04);-webkit-backdrop-filter:blur(var(--blur)) saturate(200%) brightness(1.04)}
+dialog{background:linear-gradient(160deg,#fffffff0,#ffffffd0)}
+#bub{background:linear-gradient(160deg,#ffffff,#dfe8ff80);box-shadow:inset 0 1px 2px #fff,inset 0 -6px 12px #5a9bff38,0 4px 14px #1b224520}
+.dark .glass,.dark .page>input,.dark #find input,.dark #bar,.dark header.glass,.dark #send input,.dark #like,.dark #back,.dark #more{background:linear-gradient(150deg,#ffffff24,#ffffff0d 55%,#ffffff18);border-color:#ffffff22;box-shadow:inset 0 1px 1px #ffffff40,0 10px 30px #0008}
+.dark dialog{background:#1c1c1ef2}.dark #bub{background:#ffffff26}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+#back,#more,#like,#send .pri{width:48px;height:48px;padding:0;flex:none}
+#strip button span{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.row time{font-style:normal;font-size:.72rem;color:var(--mute);align-self:flex-start}
+.list{border-radius:26px;overflow:hidden;flex:none}.list>*{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:10px 18px;background:none;box-shadow:none;border-radius:0;text-align:left;margin:0}.list>*+*{border-top:1px solid #7880a026}
+.list button.go::after{content:"›";color:var(--mute);font-size:1.4rem}
+#me{padding:18px;text-align:center;white-space:pre-line;font-weight:600;flex:none}
+.seg{display:flex;gap:4px;padding:4px;border-radius:99px;background:#7880a022;margin:8px 0}.seg button{margin:0;padding:9px 4px;background:none;box-shadow:none;font-size:.85rem}.seg [aria-pressed=true]{background:var(--card);box-shadow:0 2px 8px #0002}
+#dots button{width:34px;height:34px;padding:0;margin:0;flex:none}#dots [aria-pressed=true]{outline:3px solid var(--text);outline-offset:2px}
+select{font:inherit;color:inherit;background:var(--in);border:0;border-radius:99px;padding:8px 12px;max-width:60%}
+.sheet h2{font-size:1.15rem;text-align:center;padding:8px}
 </style>
 <style id="bubble"></style>
 </head>
@@ -78,27 +99,28 @@ dialog[open]{animation:sheet .42s var(--sp)}dialog[open]::backdrop{animation:fad
   <section class="page" data-v="1" hidden><h1>বন্ধু খুঁজুন</h1>
     <form id="find"><input id="q" type="tel" placeholder="01XXXXXXXXX" style="flex:1" required><button class="pri">খুঁজুন</button></form><div id="result"></div></section>
   <section class="page" data-v="2" hidden><h1>সেটিংস</h1>
-    <div class="glass" id="me" style="padding:14px"></div>
-    <label class="row glass" style="padding:14px"><span>আমার বাবলের রঙ</span><input type="color" id="color" value="#0067f5"></label>
-    <label class="row glass" style="padding:14px"><span>মেসেজের শব্দ</span><input type="checkbox" id="sound"></label>
-    <button class="row" id="rename">নাম পরিবর্তন</button>
-    <label class="row glass" style="padding:14px"><span>ডার্ক মোড</span><input type="checkbox" id="dark"></label>
-    <label class="glass" style="padding:14px">ঝাপসা <input type="range" id="blur" min="0" max="24"></label>
-    <button class="row" id="blist">ব্লক করা ব্যক্তি</button>
-    <button class="row" id="reset">পাসওয়ার্ড রিসেট</button>
-    <button class="row" id="out" style="color:var(--ac)">লগআউট</button></section>
-  <nav id="bar" class="glass"><span id="bub"></span><button><b>✉</b>চ্যাট</button><button><b>⌕</b>খুঁজুন</button><button><b>⚙</b>সেটিংস</button></nav>
+    <div class="glass" id="me"></div>
+    <div class="list glass"><button class="go" data-s="look">চেহারা ও ফন্ট</button><button class="go" data-s="snd">মেসেজ ও শব্দ</button><button class="go" data-s="acc">গোপনীয়তা ও অ্যাকাউন্ট</button></div>
+    <div class="list glass"><button id="out" style="color:#ff3b30">লগআউট</button></div></section>
+  <nav id="bar" class="glass"><span id="bub"></span><button><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12 7.6L4 20.5l1.4-4.6A8.4 8.4 0 1 1 21 11.5Z"/></svg></b>চ্যাট</button><button><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM16 16l5 5"/></svg></b>খুঁজুন</button><button><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg></b>সেটিংস</button></nav>
 </div>
 <main id="chat" hidden>
-  <header class="glass row" style="padding:8px"><button id="back" aria-label="পেছনে">‹</button><span><b id="title"></b><small id="status"></small></span><button id="more" aria-label="আরও">⋮</button></header>
+  <header class="glass row" style="padding:8px"><button id="back" aria-label="পেছনে"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span><b id="title"></b><small id="status"></small></span><button id="more" aria-label="আরও"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></header>
   <input id="msearch" type="search" placeholder="এই চ্যাটে খুঁজুন" hidden>
   <div id="msgs" aria-live="polite"></div>
   <button id="replying" hidden></button>
-  <form id="send"><button type="button" id="like" aria-label="লাইক">👍</button><input id="text" placeholder="মেসেজ লিখুন" maxlength="1000" autocomplete="off"><button class="pri" aria-label="পাঠান">➤</button></form>
+  <form id="send"><button type="button" id="like" aria-label="লাইক">👍</button><input id="text" placeholder="মেসেজ লিখুন" maxlength="1000" autocomplete="off"><button class="pri" aria-label="পাঠান"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
   <button id="unblock" hidden>আনব্লক করে মেসেজ পাঠান</button>
 </main>
 <p id="toast" role="status" hidden></p>
 <dialog id="menu" class="glass"></dialog>
+<dialog id="look" class="sheet"><h2>চেহারা ও ফন্ট</h2>
+<div class="seg" id="theme"><button value="system">সিস্টেম</button><button value="light">লাইট</button><button value="dark">ডার্ক</button></div>
+<div class="list glass"><label>ফন্ট<select id="font"><option value="">ডিভাইসের ফন্ট</option><option value="'Hind Siliguri'">হিন্দ শিলিগুড়ি (বাংলা)</option><option value="'Noto Sans Bengali'">নোটো সান্স (বাংলা)</option><option value="Inter,'Noto Sans Bengali'">Inter (English) + বাংলা</option></select></label>
+<label>লেখার আকার<select id="size"><option value="15">ছোট</option><option value="16">মাঝারি</option><option value="18">বড়</option></select></label>
+<div id="dots"></div><label>ঝাপসা<input type="range" id="blur" min="0" max="30"></label></div><div class="list glass"><button data-x>হয়ে গেছে</button></div></dialog>
+<dialog id="snd" class="sheet"><h2>মেসেজ ও শব্দ</h2><div class="list glass"><label>মেসেজের শব্দ<input type="checkbox" id="sound"></label></div><div class="list glass"><button data-x>হয়ে গেছে</button></div></dialog>
+<dialog id="acc" class="sheet"><h2>গোপনীয়তা ও অ্যাকাউন্ট</h2><div class="list glass"><button class="go" id="rename" data-x>নাম পরিবর্তন</button><button class="go" id="blist" data-x>ব্লক করা ব্যক্তি</button><button class="go" id="reset" data-x>পাসওয়ার্ড রিসেট</button></div><div class="list glass"><button data-x>হয়ে গেছে</button></div></dialog>
 <script type="module">
 const V="https://www.gstatic.com/firebasejs/12.0.0/firebase-";
 let initializeApp,A,D;
@@ -242,10 +264,11 @@ function render(){
   const list=[...chats].sort((a,b)=>pins.includes(b.id)-pins.includes(a.id));
   const friends=[...chats].filter(c=>!blocked.has(c.id)).sort((a,b)=>!!live[b.id]-!!live[a.id]);
   sync($("strip"),[["add","",()=>{const b=el("button","নতুন");b.prepend(el("i","＋"));b.onclick=()=>$("bar").querySelectorAll("button")[1].click();return b}],
-    ...friends.map(c=>{const n=names[c.id]||"…",on=live[c.id]?"on":"";return[c.id,n+on,()=>{const b=el("button",n,on);b.prepend(el("i",[...n][0]));b.onclick=()=>openChat(c.id,n);return b}]})]);
+    ...friends.map(c=>{const n=names[c.id]||"…",on=live[c.id]?"on":"";return[c.id,n+on,()=>{const b=el("button","",on);b.append(el("i",[...n][0]),el("span",n));b.onclick=()=>openChat(c.id,n);return b}]})]);
   const rows=list.filter(c=>(names[c.id]||"").toLowerCase().includes(f)).map(c=>{
     const n=names[c.id]||"…",sub=blocked.has(c.id)?"🚫 ব্লক করা":(pins.includes(c.id)?"📌 ":"")+c.text,count=c.unread?(c.n||1).toLocaleString("bn-BD"):"";
-    return[c.id,JSON.stringify([n,sub,count]),()=>{const b=person(c.id,n,sub);if(count)b.append(el("i",count,"badge"));return b}];
+    const at=c.time?new Date(c.time).toLocaleTimeString("bn-BD",{hour:"numeric",minute:"2-digit"}):"";
+    return[c.id,JSON.stringify([n,sub,count,at]),()=>{const b=person(c.id,n,sub);b.append(el("time",at));if(count)b.append(el("i",count,"badge"));return b}];
   });
   sync($("inbox"),rows.length?rows:[["none","",()=>el("p","কোনো চ্যাট নেই।")]]);
 }
@@ -355,11 +378,31 @@ addEventListener("popstate",e=>{
 });
 
 // সেটিংস
-let S={dark:false,blur:12,color:"#0067f5",sound:true};try{S={...S,...JSON.parse(localStorage.getItem("adda"))}}catch{}
-function apply(){document.documentElement.classList.toggle("dark",S.dark);document.documentElement.style.setProperty("--blur",S.blur+"px");$("dark").checked=S.dark;$("blur").value=S.blur;$("color").value=S.color;$("sound").checked=S.sound;$("bubble").textContent=`.msg.me{background:${S.color}}`;try{localStorage.setItem("adda",JSON.stringify(S))}catch{}}
-$("color").oninput=()=>{S.color=$("color").value;apply()};
+let S={theme:"light",blur:18,color:"#007aff",sound:true,font:"",size:"16"};
+try{const o=JSON.parse(localStorage.getItem("adda"))||{};if(o.dark&&!o.theme)o.theme="dark";S={...S,...o}}catch{}
+const sys=matchMedia("(prefers-color-scheme:dark)");
+function apply(){
+  const h=document.documentElement,dark=S.theme==="dark"||S.theme==="system"&&sys.matches;
+  h.classList.toggle("dark",dark);document.querySelector('meta[name="theme-color"]').content=dark?"#000000":"#f2f3f8";
+  h.style.setProperty("--blur",S.blur+"px");h.style.setProperty("--fs",S.size+"px");
+  if(S.font)h.style.setProperty("--font",S.font+",system-ui,sans-serif");else h.style.removeProperty("--font");
+  $("blur").value=S.blur;$("sound").checked=S.sound;$("font").value=S.font;$("size").value=S.size;
+  [...$("theme").children].forEach(b=>b.setAttribute("aria-pressed",b.value===S.theme));
+  [...$("dots").children].forEach(b=>b.setAttribute("aria-pressed",b.value===S.color));
+  $("bubble").textContent=`.msg.me{background:linear-gradient(170deg,#ffffff38,transparent 55%),${S.color}}`;
+  try{localStorage.setItem("adda",JSON.stringify(S))}catch{}
+}
+for(const c of ["#007aff","#34a853","#7d5cf0","#e8437a","#e8710a"]){const b=el("button","");b.value=c;b.style.background=c;b.setAttribute("aria-label","বাবলের রঙ");b.onclick=()=>{S.color=c;apply()};$("dots").append(b)}
+[...$("theme").children].forEach(b=>b.onclick=()=>{S.theme=b.value;apply()});
+for(const k of ["font","size","blur"])$(k).oninput=()=>{S[k]=$(k).value;apply()};
 $("sound").onchange=()=>{S.sound=$("sound").checked;apply()};
-$("dark").onchange=()=>{S.dark=$("dark").checked;apply()};$("blur").oninput=()=>{S.blur=+$("blur").value;apply()};apply();
+sys.addEventListener("change",apply);apply();
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>$(b.dataset.s).showModal());
+document.querySelectorAll(".sheet").forEach(d=>{
+  d.addEventListener("click",e=>{if(e.target===d&&e.clientY<d.getBoundingClientRect().top)d.close()});
+  d.querySelectorAll("[data-x]").forEach(b=>b.addEventListener("click",()=>d.close()));
+});
+addEventListener("popstate",()=>document.querySelectorAll(".sheet[open]").forEach(d=>d.close()));
 $("rename").onclick=async()=>{const n=prompt("নতুন নাম",myName)?.trim().slice(0,30);if(n){await set(R(`users/${uid}/name`),n);location.reload()}};
 $("reset").onclick=()=>A.sendPasswordResetEmail(auth,auth.currentUser.email).then(()=>alert("ইমেইল পাঠানো হয়েছে"));
 $("out").onclick=async()=>{await set(R("status/"+uid),now());await A.signOut(auth);location.reload()};
