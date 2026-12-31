@@ -1,4 +1,4 @@
-const C="adda-v8";
+const C="adda-v9";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 // আগে ইন্টারনেট থেকে, না পেলে ক্যাশ থেকে
